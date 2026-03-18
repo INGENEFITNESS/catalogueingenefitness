@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>InGene Fitness — Collection Catalogue</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:ital,wght@0,300;0,400;0,700;1,300&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --accent: #e8ff00;
+    --dark: #0a0a0a;
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: #000;
+    font-family: 'Rajdhani', sans-serif;
+  }
+
+  /* ─── ROTATE OVERLAY ─── */
+  #rotate-screen {
+    position: fixed; inset: 0; z-index: 9999;
+    background: #0a0a0a;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 24px;
+    transition: opacity 0.5s ease;
+  }
+  #rotate-screen.hidden { opacity: 0; pointer-events: none; }
+  .rotate-icon {
+    width: 80px; height: 80px;
+    border: 3px solid #e8ff00;
+    border-radius: 14px;
+    position: relative;
+    animation: rotatePhone 2s ease-in-out infinite;
+  }
+  .rotate-icon::after {
+    content: '';
+    position: absolute;
+    bottom: -3px; right: -3px;
+    width: 12px; height: 12px;
+    border-right: 3px solid #e8ff00;
+    border-bottom: 3px solid #e8ff00;
+  }
+  @keyframes rotatePhone {
+    0%, 40% { transform: rotate(0deg); }
+    60%, 100% { transform: rotate(90deg); }
+  }
+  #rotate-screen p {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 28px;
+    letter-spacing: 4px;
+    color: #e8ff00;
+    text-align: center;
+  }
+  #rotate-screen span {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 300;
+    font-size: 14px;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.5);
+    text-transform: uppercase;
+  }
+
+  /* ─── CATALOGUE WRAPPER ─── */
+  #catalogue {
+    position: fixed; inset: 0;
+    display: flex;
+    transition: transform 0.7s cubic-bezier(0.77, 0, 0.18, 1);
+    will-change: transform;
+  }
+
+  /* ─── EACH PAGE/SLIDE ─── */
+  .slide {
+    min-width: 100vw;
+    height: 100vh;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* ─── BG TEXTURE ─── */
+  .slide::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(255,255,255,0.04) 0%, transparent 60%),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='1' height='1' fill='rgba(255,255,255,0.03)'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ─── IMAGE ZONE ─── */
+  .img-zone {
+    position: relative;
+    z-index: 2;
+    width: 48%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .img-zone img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: contrast(1.05) saturate(1.1);
+    display: block;
+  }
+  .img-zone::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(to right, transparent 60%, var(--slide-bg) 100%);
+    pointer-events: none;
+  }
+
+  /* ─── INFO ZONE ─── */
+  .info-zone {
+    position: relative;
+    z-index: 2;
+    width: 52%;
+    height: 100%;
+    padding: 32px 48px 32px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+  }
+
+  /* ─── FLOATING BIG LABEL ─── */
+  .float-label {
+    position: absolute;
+    z-index: 10;
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(60px, 9vw, 130px);
+    letter-spacing: 0.05em;
+    line-height: 1;
+    opacity: 0.12;
+    white-space: nowrap;
+    pointer-events: none;
+    will-change: transform, opacity, color;
+    transition: color 0.5s ease;
+  }
+
+  /* ─── PRODUCT NUMBER ─── */
+  .prod-num {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 13px;
+    letter-spacing: 5px;
+    opacity: 0.4;
+    color: #fff;
+  }
+
+  /* ─── PRODUCT NAME ─── */
+  .prod-name {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(32px, 4.5vw, 64px);
+    line-height: 1;
+    color: #fff;
+    letter-spacing: 0.04em;
+  }
+  .prod-name .color-accent {
+    display: block;
+    font-size: 0.55em;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 300;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  /* ─── PRICE ─── */
+  .prod-price {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(28px, 3.5vw, 50px);
+    letter-spacing: 0.05em;
+  }
+  .prod-price .currency {
+    font-size: 0.5em;
+    opacity: 0.7;
+    vertical-align: super;
+  }
+
+  /* ─── DIVIDER ─── */
+  .divider {
+    width: 60px;
+    height: 2px;
+    background: currentColor;
+    opacity: 0.4;
+  }
+
+  /* ─── DESCRIPTION ─── */
+  .prod-desc {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 300;
+    font-size: clamp(13px, 1.4vw, 17px);
+    line-height: 1.6;
+    color: rgba(255,255,255,0.65);
+    max-width: 400px;
+  }
+
+  /* ─── META TAGS ─── */
+  .meta-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tag {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 4px 10px;
+    border: 1px solid rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.5);
+    text-transform: uppercase;
+  }
+
+  /* ─── SIZES ─── */
+  .sizes-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .sizes-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: rgba(255,255,255,0.35);
+    text-transform: uppercase;
+    margin-right: 4px;
+  }
+  .size-dot {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 13px;
+    letter-spacing: 1px;
+    padding: 3px 7px;
+    border: 1px solid rgba(255,255,255,0.3);
+    color: rgba(255,255,255,0.6);
+  }
+
+  /* ─── VIEW IMAGES BUTTON ─── */
+  .view-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 28px;
+    font-family: 'Bebas Neue', cursive;
+    font-size: 16px;
+    letter-spacing: 3px;
+    text-decoration: none;
+    border: 2px solid currentColor;
+    transition: background 0.3s, color 0.3s;
+    width: fit-content;
+  }
+  .view-btn:hover {
+    background: rgba(255,255,255,0.1);
+  }
+
+  /* ─── NAV ARROWS ─── */
+  .nav-arrow {
+    position: fixed;
+    z-index: 100;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px; height: 44px;
+    border: 2px solid rgba(255,255,255,0.25);
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(8px);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: border-color 0.3s, background 0.3s;
+  }
+  .nav-arrow:hover { border-color: rgba(255,255,255,0.7); background: rgba(0,0,0,0.6); }
+  #prev-btn { left: 12px; }
+  #next-btn { right: 12px; }
+  .nav-arrow svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 2; }
+
+  /* ─── PAGE COUNTER ─── */
+  #page-counter {
+    position: fixed;
+    bottom: 20px; left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.25);
+    transition: all 0.4s ease;
+    cursor: pointer;
+  }
+  .dot.active {
+    width: 24px;
+    border-radius: 3px;
+    background: rgba(255,255,255,0.8);
+  }
+
+  /* ─── INGENE LOGO TOP ─── */
+  #logo {
+    position: fixed;
+    top: 20px; left: 28px;
+    z-index: 200;
+    font-family: 'Bebas Neue', cursive;
+    font-size: 22px;
+    letter-spacing: 5px;
+    color: #fff;
+    opacity: 0.8;
+    text-decoration: none;
+    filter: drop-shadow(0 0 8px rgba(0,0,0,0.8));
+  }
+
+  /* ─── SLIDE COUNT ─── */
+  #slide-indicator {
+    position: fixed;
+    top: 20px; right: 28px;
+    z-index: 200;
+    font-family: 'Bebas Neue', cursive;
+    font-size: 14px;
+    letter-spacing: 3px;
+    color: rgba(255,255,255,0.4);
+  }
+
+  /* ─── SWIPE HINT ─── */
+  #swipe-hint {
+    position: fixed;
+    bottom: 48px; right: 28px;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.3);
+    text-transform: uppercase;
+    animation: pulse 2.5s ease-in-out infinite;
+    transition: opacity 0.5s;
+  }
+  @keyframes pulse { 0%,100%{opacity:0.3} 50%{opacity:0.7} }
+
+  /* ─── COVER SLIDE ─── */
+  .slide.cover {
+    background: #0a0a0a;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    text-align: center;
+  }
+  .cover-logo-big {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(50px, 11vw, 150px);
+    letter-spacing: 0.15em;
+    color: #fff;
+    line-height: 1;
+    position: relative;
+    z-index: 2;
+    white-space: nowrap;
+  }
+  .cover-tagline {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 300;
+    font-size: clamp(14px, 2vw, 22px);
+    letter-spacing: 8px;
+    color: rgba(255,255,255,0.4);
+    text-transform: uppercase;
+    margin-top: 12px;
+    position: relative;
+    z-index: 2;
+  }
+  .cover-accent {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(10px, 1.5vw, 16px);
+    letter-spacing: 6px;
+    color: #e8ff00;
+    margin-top: 40px;
+    animation: blink 2s ease-in-out infinite;
+    cursor: pointer;
+    z-index: 2;
+    position: relative;
+  }
+  @keyframes blink { 0%,100%{opacity:0.5} 50%{opacity:1} }
+  .cover-grid {
+    position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+  .cover-corner-img {
+    position: absolute;
+    width: 38%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.15;
+    filter: grayscale(1);
+  }
+  .cover-corner-img.left { left: 0; top: 0; }
+  .cover-corner-img.right { right: 0; top: 0; transform: scaleX(-1); }
+
+</style>
+</head>
+<body>
+
+<!-- ROTATE SCREEN OVERLAY -->
+<div id="rotate-screen">
+  <div class="rotate-icon"></div>
+  <p>ROTATE YOUR PHONE</p>
+  <span>For the best experience, use landscape mode</span>
+</div>
+
+<!-- TOP LOGO -->
+<a id="logo" href="https://www.ingenefitness.com" target="_blank">INGENE</a>
+<div id="slide-indicator">01 / 19</div>
+
+<!-- NAV -->
+<button class="nav-arrow" id="prev-btn" aria-label="Previous">
+  <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+</button>
+<button class="nav-arrow" id="next-btn" aria-label="Next">
+  <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+</button>
+
+<!-- PAGE DOTS -->
+<div id="page-counter"></div>
+
+<!-- SWIPE HINT -->
+<div id="swipe-hint">
+  <svg width="20" height="14" viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="1.5">
+    <line x1="0" y1="7" x2="16" y2="7"/><polyline points="11 2 16 7 11 12"/>
+  </svg>
+  Swipe to explore
+</div>
+
+<!-- FLOATING TEXT (animated overlay) -->
+<div class="float-label" id="float-label">INGENE</div>
+
+<!-- CATALOGUE CONTAINER -->
+<div id="catalogue">
+
+  <!-- SLIDE 0 — COVER -->
+  <div class="slide cover" data-label="INGENE FITNESS" data-color="#e8ff00" data-bg="#0a0a0a">
+    <div class="cover-grid"></div>
+    <img class="cover-corner-img left"  src="https://www.ingenefitness.com/wp-content/uploads/2019/07/Brand-Ambassador-Bodybuilding-Champion-Nitin-Sharma-in-InGene-Fitness-Hoodie-2.jpg" alt="">
+    <img class="cover-corner-img right" src="https://www.ingenefitness.com/wp-content/uploads/2024/06/Image-2.jpg" alt="">
+    <div class="cover-logo-big">INGENE</div>
+    <div class="cover-tagline">Rise Above All</div>
+    <div class="cover-accent" onclick="goTo(1)">↳ EXPLORE COLLECTION</div>
+  </div>
+
+  <!-- SLIDE 1 — HOODIE BLACK -->
+  <div class="slide" data-label="HOODIE" data-color="#ffffff" data-bg="#1a1a1a" style="--slide-bg:#1a1a1a; background:#1a1a1a;">
+    <div class="img-zone">
+      <img src="https://www.ingenefitness.com/wp-content/uploads/2019/07/Brand-Ambassador-Bodybuilding-Champion-Nitin-Sharma-in-InGene-Fitness-Hoodie-2.jpg" alt="InGene Hoodie Black">
+    </div>
+    <div class="info-zone">
+      <div class="prod-num">01 / 18 — HOODIE</div>
+      <div class="prod-name" style="color:#fff;">
+        InGene Hoodie
+        <span class="color-accent" style="color:rgba(255,255,255,0.5);">Black Edition</span>
+      </div>
+      <div class="prod-price" style="color:#e8ff00;"><span class="currency">₹</span>2,499</div>
+      <div class="divider" style="background:#fff;"></div>
+      <div class="prod-desc">Designed for those who want to look different. 95% Cotton, 5% Spandex. Moisture-wicking, reinforced stitching. Built for bodybuilding, gym, crossfit & everyday wear.</div>
+      <div class="meta-tags">
+        <span class="tag">Regular Fit</span>
+        <span class="tag">95% Cotton</span>
+        <span class="tag">5% Spandex</span>
+        <span class="tag">All Season</span>
+      </div>
+      <div class="sizes-row">
+        <span class="sizes-label">Sizes</span>
+        <span class="size-dot">S</span><span class="size-dot">M</span><span class="size-dot">L</span><span class="size-dot">XL</span><span class="size-dot">2XL</span><span class="size-dot">3XL</span>
+      </div>
+      <a class="view-btn" href="https://www.ingenefitness.com/product/ingene-hoodie-black/" target="_blank" style="color:#fff; border-color:#fff;">VIEW IMAGES →</a>
+    </div>
+  </div>
+
+  <!-- SLIDE 2 — Genesis RagTop Army Green -->
+  <div class="slide" data-label="RAGTOP" data-color="#4a7c3f" data-bg="#1a2518" style="--slide-bg:#1a2518; background:#1a2518;">
+    <div class="img-zone">
+      <img src="https://www.ingenefitness.com/wp-content/uploads/2024/06/Image-2.jpg" alt="Genesis RagTop Army Green">
+    </div>
+    <div class="info-zone">
+      <div class="prod-num">02 / 18 — RAGTOP</div>
+      <div class="prod-name" style="color:#7ac96b;">
+        Genesis RagTop
+        <span class="color-accent" style="color:rgba(122,201,107,0.6);">Army Green</span>
+      </div>
+      <div class="prod-price" style="color:#7ac96b;"><span class="currency">₹</span>1,599</div>
+      <div class="divider" style="background:#7ac96b;"></div>
+      <div class="prod-desc">Classic camo green gym RagTop. Ragged armholes and worn-in bust exude old-school charm. Made for warriors — designed to endure intense workouts. 95% Cotton, 5% Spandex GSM 320.</div>
+      <div class="meta-tags">
+        <span class="tag">Gym</span><span class="tag">Athletics</span><span class="tag">Lifestyle</span><span class="tag">Fashion</span>
+      </div>
+      <div class="sizes-row">
+        <span class="sizes-label">Sizes</span>
+        <span class="size-dot">S</span><span class="size-dot">M</span><span class="size-dot">L</span><span class="size-dot">XL</span><span class="size-dot">2XL</span><span class="size-dot">3XL</span>
+      </div>
+      <a class="view-btn" href="https://www.ingenefitness.com/product/ingene-genesis-ragtop-army-green/" target="_blank" style="color:#7ac96b; border-color:#7ac96b;">VIEW IMAGES →</a>
+    </div>
+  </div>
+
+  <!-- SLIDE 3 — Genesis RagTop Black Green -->
+  <div class="slide" data-label="RAGTOP" data-color="#00ff88" data-bg="#0d1a10" style="--slide-bg:#0d1a10; background:#0d1a10;">
+    <div class="img-zone">
+      <img src="https://www.ingenefitness.com/wp-content/uploads/2025/05/9H0A5515-2.jpg" alt="Genesis RagTop Black Green">
+    </div>
+    <div class="info-zone">
+      <div class="prod-num">03 / 18 — RAGTOP</div>
+      <div class="prod-name" style="color:#00ff88;">
+        Genesis RagTop
+        <span class="color-accent" style="color:rgba(0,255,136,0.5);">Black Green</span>
+      </div>
+      <div class="prod-price" style="color:#00ff88;"><span class="currency">₹</span>1,599</div>
+      <div class="divider" style="background:#00ff88;"></div>
+      <div class="prod-desc">The darker warrior. Frayed edges, bold construction. Black meets electric green in a ragtop that commands attention at the gym and on the streets. Breathable, stretchable, built to last.</div>
+      <div class="meta-tags">
+        <span class="tag">Gym</span><span class="tag">Powerlifting</span><span class="tag">Crossfit</span>
+      </div>
+      <div class="sizes-row">
+        <span class="sizes-label">Sizes</span>
+        <span class="size-dot">S</span><span class="size-dot">M</span><span class="size-dot">L</span><span class="size-dot">XL</span><span class="size-dot">2XL</span><span class="size-dot">3XL</span>
+      </div>
+      <a class="view-btn" href="https://www.ingenefitness.com/product/ingene-genesis-ragtop-black-green/" target="_blank" style="color:#00ff88; border-color:#00ff88;">VIEW IMAGES →</a>
+    </div>
+  </div>
+
+  <!-- SLIDE 4 — Genesis RagTop Blue -->
+  <div class="slide" data-label="RAGTOP" data-color="#3b9be8" data-bg="#0d1826" style="--slide-bg:#0d1826; background:#0d1826;">
+    <div class="img-zone">
+      <img src="https://www.ingenefitness.com/wp-content/uploads/2024/06/9H0A5535-1.jpg" alt="Genesis RagTop Blue">
+    </div>
+    <div class="info-zone">
+      <div class="prod-num">04 / 18 — RAGTOP</div>
+      <div class="prod-name" style="color:#3b9be8;">
+        Genesis RagTop
+        <span class="color-accent" style="color:rgba(59,155,232,0.5);">Ocean Blue</span>
+      </div>
+      <div class="prod-price" style="color:#3b9be8;"><span class="currency">₹</span>1,599</div>
+      <div class="divider" style="background:#3b9be8;"></div>
+      <div class="prod-desc">Ocean blue meets old-school grind. Soft, breathable and stretchable fabric wicks sweat fast. Measurement guide: model is 5'11" wearing XL. Design inspired in USA, manufactured in India.</div>
+      <div class="meta-tags">
+        <span class="tag">Gym</span><span class="tag">Athletics</span><span class="tag">Lifestyle</span>
+      </div>
+      <div class="sizes-row">
+        <span class="sizes-label">Sizes</span>
+        <span class="size-dot">S</span><span class="size-dot">M</span><span class="size-dot">L</span><span class="size-dot">XL</span><span class="size-dot">2XL</span><span class="size-dot">3XL</span>
+      </div>
+      <a class="view-btn" href="https://www.ingenefitness.com/product/ingene-genesis-ragtop-blue/" target="_blank" style="color:#3b9be8; border-color:#3b9be8;">VIEW IMAGES →</a>
+    </div>
+  </div>
+
+  <!-- SLIDE 5 — Old School RagTop Grey -->
+  <div class="slide" data-label="RAGTOP" data-color="#b0b0b0" data-bg="#181818" style="--slide-bg:#181818; background:#181818;">
+    <div class="img-zone">
+      <img src="https://www.ingenefitness.com/wp-content/uploads/2025/09/2.png" alt="Old School RagTop Grey">
+    </div>
+    <div class="info-zone">
+      <div class="prod-num">05 / 18 — RAGTOP</div>
+      <div class="prod-name" style="color:#c8c8c8;">
+        Old School RagTop
+        <span class="color-accent" style="color:rgba(200,200,200,0.5);">Steel Grey</span>
+      </div>
+      <div class="prod-price" style="color:#c8c8c8;"><span class="currency">₹</span>1,999</div>
+      <div class="divider" style="background:#aaa;"></div>
+      <div class="prod-desc">Classic old school aesthetics in steel grey. Raw edges, rugged character, built for the grind. Comfortable enough for cardio, durable enough for powerlifting. The timeless grey warrior.</div>
+      <div class="meta-tags">
+        <span class="tag">Old School</span><span class="tag">Gym</span><span class="tag">Powerlifting</span>
+      </div>
+      <div class="sizes-row">
+        <span class="sizes-label">Sizes</span>
+        <span class="size-dot">S</span><span class="size-dot">M</span><span class="size-dot">L</span><span class="size-dot">XL</span><span class="size-dot">2XL</span><span class="size-dot">3XL</span>
+      </div>
+      <a class="view-btn" href="https://www.ingenefitness.com/product/ingene-old-school-rag-top-grey/" target="_blank" style="color:#c8c8c8; border-color:#c8c8c8;">VIEW IMAGES →</a>
+    </div>
+  </div>
+
+  <!-- SLIDE 6 — Old School RagTop Black -->
+  <div class="slide" data-label="RAGTOP" data-color="#ffffff" data-bg="#111" style="--slide-bg:#111; background:#111;">
+    <div class="img-zone">
+      <img src="https://www.ingenefitness.com/wp-content/uploads/2019/07/Powerlifting-Rag-Top-Black-InGene-Gym-Short-Red-3.jpg" alt="Old School RagTop Black">
+    </div>
+    <div class="info-zone">
+      <div class="prod-num">06 / 18 — RAGTOP</div>
+      <div class="prod-name" style="color:#fff;">
+        Old School RagTop
+        <span class="color-accent" style="color:rgba(255,255,255,0.4);">All Black</span>
+      </div>
+      <div class="prod-price" style="color:#e8ff00;"><span class="currency">₹</span>1,999</div>
+      <div class="divider" style="background:#fff;"></div>
+      <div class="prod-desc">The ultimate powerlifting companion. Ragged armholes give unrestricted shoulder movement. All black, all business. Worn by champions, made for warriors. Durable, breathable, iconic.</div>
+      <div class="meta-tags">
+        <span class="tag">Powerlifting</span><span class="tag">Gym</span><span class="tag">Bodybuilding</span>
+      </div>
+      <div class="sizes-row">
+        <span class="sizes-label">Sizes</span>
+        <span class="size-dot">S</span><span class="size-dot">M</span><span class="size-dot">L</span><span class="size-dot">XL</span><span class="size-dot">2XL</span><span class="size-dot">3XL</span>
+      </div>
+      <a class="view-btn" href="https://www.ingenefitness.com/product/ingene-old-school-ragtop-black/" target="_blank" style="color:#fff; border-color:#fff;">VIEW IMAGES →</a>
+    </div>
+  </div>
+
+  <!-- SLIDE 7 — Old School RagTop Maroon -->
+  <div class="slide" data-label="RAGTOP" data-color="#c0392b" data-bg="#1a0a0a" style="--slide-bg:#1a0a0a; background:#1a0a0a;">
+    <div class="img-zone">
+      <img src="https://www.ingenefitness.com/wp-content/uploads/2025/05/Maroon-10-1.jpg" alt="Old School RagTop Maroon">
+    </div>
+    <div class="info-zone">
+      <div class="prod-num">07 / 18 — RAGTOP</div>
+      <div class="prod-name" style="color:#e05c4f;">
+        Old School RagTop
+        <span class="color-accent" style="color:rgba(224,92,79,0.5);">Deep Maroon</span>
+      </div>
+      <div class="prod-price" style="color:#e05c4f;"><span class="currency">₹</span>2,199</div>
+      <div class="divider" style="background:#c0392b;"></div>
+      <div class="prod-desc">Deep blood maroon — the colour of champions. Old school frayed cut with raw edge detailing. Premium 95% cotton 5% spandex blend at GSM 320 for that perfect drape and durability.</div>
+      <div class="meta-tags">
+        <span class="tag">Gym</span><span class="tag">Bodybuilding</span><span class="tag">Lifestyle</span>
+      </div>
+      <div class="sizes-row">
+        <span class="sizes-label">Sizes</span>
+        <span class="size-dot">S</span><span class="size-dot">M</span><span class="size-dot">L</span><span class="size-dot">XL</span><span class="size-dot">2XL</span><span class="size-dot">3XL</span>
+      </div>
+      <a class="view-btn" href="https://www.ingenefitness.com/product/ingene-old-school-ragtop-maroon/" target="_blank" style="color:#e05c4f; border-color:#e05c4f;">VIEW IMAGES →</a>
+    </div>
+  </div>
+
+  <!-- SLIDE 8 — Old School RagTop White -->
+  <div class="slide" data-label="RAGTOP" data-color="#ffffff" data-bg="#1c1c1c" style="--slide-bg:#1c1c1c; background:#1c1c1c;">
+    <div class="img-zone">
+      <img src="https://www.ingenefitness.com/wp-content/uploads/2019/04/White-13-2.jpg" alt="Old School RagTop White">
+    </div>
+    <div class="info-zone">
+      <div class="prod-num">08 / 18 — RAGTOP</div>
+      <div class="prod-name" style="color:#f0f0f0;">
+        Old School RagTop
+        <span class="color-accent" style="color:rgba(240,240,240,0.4);">Pure White</span>
+      </div>
+      <div class="prod-price" style="color:#e8ff00;"><span class="currency">₹</span>1,999</div>
+      <div class="divider" style="background:#fff;"></div>
+      <div class="prod-desc">Clean, classic, unstoppable. Pure white old school ragtop with frayed cut edges. Shows every pump. Wear it at the gym and let your physique do the talking. 95% Cotton GSM 320.</div>
+      <div class="meta-tags">
+        <span class="tag">Classic</span><span class="tag">Gym</span><span class="tag">Bodybuilding</span>
+      </div>
+      <div class="sizes-row">
+        <span class="sizes-label">Sizes</span>
+        <span class="size-dot">S</span><span class="size-dot">M</span><span class="size-dot">L</span><span class="size-dot">XL</span><span class="size-dot">2XL</span><span class="size-dot">3XL</span>
+      </div>
+      <a class="view-btn" href="https://www.ingenefitness.com/product/ingene-old-school-ragtop-white/" target="_blank" style="color:#f0f0f0; border-color:#f0f0f0;">VIEW IMAGES →</a>
+    </div>
+  </div>
+
+  <!-- SLIDE 9 — Gym Short Black -->
+  <div class="slide" data-label="SHORTS" data-color="#ffffff" data-bg="#151515" style="--slide-bg:#151515; background:#151515;">
+    <div class="img-zone">
+      <img src="https://www.ingenefitness.com/wp-content/uploads/2019/07/Powerlifting-Rag-Top-Black-InGene-Gym-Short-Red-3.jpg" alt="Gym Short Black">
+    </div>
+    <div class="info-zone">
+      <div class="prod-num">09 / 18 — SHORTS</div>
+      <div class="prod-name" style="color:#fff;">
+        Gym Short
+        <span class="color-accent" style="color:rgba(255,255,255,0.4);">All Black</span>
+      </div>
+      <div class="prod-price" style="color:#e8ff00;"><span class="currency">₹</span>899</div>
+      <div class="divider" style="background:#fff;"></div>
+      <div class="prod-desc">High-performance gym shorts built for every movement. Lightweight and breathable with moisture-wicking fabric. Elastic waistband for secure fit during deadlifts, squats, and sprints.</div>
+      <div class="meta-tags">
+        <span class="tag">Gym</span><span class="tag">Running</span><span class="tag">Crossfit</span><span class="tag">Cardio</span>
+      </div>
+      <div class="sizes-row">
+        <span class="sizes-label">Sizes</span>
+        <span class="size-dot">S</span><span class="size-dot">M</span><span class="size-dot">L</span><span class="size-dot">XL</span><span class="size-dot">2XL</span><span class="size-dot">3XL</span>
+      </div>
+      <a class="view-btn" href="https://www.ingenefitness.com/product/ingene-gym-short-black/" target="_blank" style="color:#fff; border-color:#fff;">VIEW IMAGES →</a>
+    </div>
+  </div>
+
+  <!-- SLIDE 10 — Gym Short Red -->
+  <div class="slide" data-label="SHORTS" data-color="#e63946" data-bg="#1a0808" style="--slide-bg:#1a0808; background:#1a0808;">
+    <div class="img-zone">
+      <img src="https://www.ingenefitness.com/wp-content/uploads/2019/07/Powerlifting-Rag-Top-Black-InGene-Gym-Short-Red-2.jpg" alt="Gym Short Red">
+    </div>
+    <div class="info-zone">
+      <div class="prod-num">10 / 18 — SHORTS</div>
+      <div class="prod-name" style="color:#ff4d58;">
+        Gym Short
+        <span class="color-accent" style="color:rgba(255,77,88,0.5);">Fire Red</span>
+      </div>
+      <div class="prod-price" style="color:#ff4d58;"><span class="currency">₹</span>899</div>
+      <div class="divider" style="background:#e63946;"></div>
+      <div class="prod-desc">Red for intensity. Go harder in gym shorts that keep up with your pace. Moisture-wicking fabric, reinforced seams, and a free-range cut that lets you squat deep without restriction.</div>
+      <div class="meta-tags">
+        <span class="tag">Gym</span><span class="tag">Running</span><span class="tag">Crossfit</span>
+      </div>
+      <div class="sizes-row">
+        <span class="sizes-label">Sizes</span>
+        <span class="size-dot">S</span><span class="size-dot">M</span><span class="size-dot">L</span><span class="size-dot">XL</span><span class="size-dot">2XL</span><span class="size-dot">3XL</span>
+      </div>
+      <a class="view-btn" href="https://www.ingenefitness.com/product/ingene-gym-short-red/" target="_blank" style="color:#ff4d58; border-color:#ff4d58;">VIEW IMAGES →</a>
+    </div>
+  </div>
+
+  <!-- SLIDE 11 — Full Sleeves T-Shirt Black -->
+  <div class="slide" data-label="GYM T-SHIRT" data-color="#ffffff" data-bg="#131313" style="--slide-bg:#131313; background:#131313;">
+    <div class="img-zone">
+      <img src="https://www.ingenefitness.com/wp-content/uploads/2019/07/Brand-Ambassador-Bodybuilding-Champion-Nitin-Sharma-in-InGene-Fitness-Hoodie-4.jpg" alt="Full Sleeves T-Shirt Black">
+    </div>
+    <div class="info-zone">
+      <div class="prod-num">11 / 18 — T-SHIRT</div>
+      <div class="prod-name" style="color:#fff;">
+        Full Sleeves T-Shirt
+        <span class="color-accent" style="color:rgba(255,255,255,0.4);">All Black</span>
+      </div>
+      <div class="prod-price" style="color:#e8ff00;"><span class="currency">₹</span>1,199</div>
+      <div class="divider" style="background:#fff;"></div>
+      <div class="prod-desc">Long sleeves. Full coverage. Serious training. Built for athletes who train hard through every season. Moisture-wicking blend, reinforced stitching, and a cut that shows your physique at its best.</div>
+      <div class="meta-tags">
+        <span class="tag">Full Sleeve</span><span class="tag">Gym</span><span class="tag">Athletics</span>
+      </div>
+      <div class="sizes-row">
+        <span class="sizes-label">Sizes</span>
+        <span class="size-dot">S</span><span class="size-dot">M</span><span class="size-dot">L</span><span class="size-dot">XL</span><span class="size-dot">2XL</span><span class="size-dot">3XL</span>
+      </div>
+      <a class="view-btn" href="https://www.ingenefitness.com/product/ingene-full-sleeves-t-shirt-black/" target="_blank" style="color:#fff; border-color:#fff;">VIEW IMAGES →</a>
+    </div>
+  </div>
+
+  <!-- SLIDE 12 — Signature T-Shirt Black -->
+  <div class="slide" data-label="GYM T-SHIRT" data-color="#e8ff00" data-bg="#0f0f0f" style="--slide-bg:#0f0f0f; background:#0f0f0f;">
+    <div class="img-zone">
+      <img src="https://www.ingenefitness.com/wp-content/uploads/2019/07/Brand-Ambassador-Bodybuilding-Champion-Nitin-Sharma-in-InGene-Fitness-Hoodie-3.jpg" alt="Signature T-Shirt Black">
+    </div>
+    <div class="info-zone">
+      <div class="prod-num">12 / 18 — T-SHIRT</div>
+      <div class="prod-name" style="color:#e8ff00;">
+        Signature T-Shirt
+        <span class="color-accent" style="color:rgba(232,255,0,0.5);">Black Edition</span>
+      </div>
+      <div class="prod-price" style="color:#e8ff00;"><span class="currency">₹</span>1,099</div>
+      <div class="divider" style="background:#e8ff00;"></div>
+      <div class="prod-desc">The InGene Signature — our most iconic tee. Designed by pro designers to stand out. Lightweight yet structured, with the InGene logo placed to perfection. Your gym identity, elevated.</div>
+      <div class="meta-tags">
+        <span class="tag">Signature</span><span class="tag">Gym</span><span class="tag">Lifestyle</span>
+      </div>
+      <div class="sizes-row">
+        <span class="sizes-label">Sizes</span>
+        <span class="size-dot">S</span><span class="size-dot">M</span><span class="size-dot">L</span><span class="size-dot">XL</span><span class="size-dot">2XL</span><span class="size-dot">3XL</span>
+      </div>
+      <a class="view-btn" href="https://www.ingenefitness.com/product/ingene-signature-t-shirt-black/" target="_blank" style="color:#e8ff00; border-color:#e8ff00;">VIEW IMAGES →</a>
+    </div>
+  </div>
+
+  <!-- SLIDE 13 — Signature T-Shirt Red -->
+  <div class="slide" data-label="GYM T-SHIRT" data-color="#e63946" data-bg="#180a0a" style="--slide-bg:#180a0a; background:#180a0a;">
+    <div class="img-zone">
+      <img src="https://www.ingenefitness.com/wp-content/uploads/2019/07/Powerlifting-Rag-Top-Black-InGene-Gym-Short-Red-2.jpg" alt="Signature T-Shirt Red">
+    </div>
+    <div class="info-zone">
+      <div class="prod-num">13 / 18 — T-SHIRT</div>
+      <div class="prod-name" style="color:#ff4d58;">
+        Signature T-Shirt
+        <span class="color-accent" style="color:rgba(255,77,88,0.5);">Fire Red</span>
+      </div>
+      <div class="prod-price" style="color:#ff4d58;"><span class="currency">₹</span>1,099</div>
+      <div class="divider" style="background:#e63946;"></div>
+      <div class="prod-desc">The Signature in red — bold, loud, unapologetic. Train in a colour that demands attention. Same premium construction as the black edition but with the energy of a warrior on fire.</div>
+      <div class="meta-tags">
+        <span class="tag">Signature</span><span class="tag">Gym</span><span class="tag">Fashion</span>
+      </div>
+      <div class="sizes-row">
+        <span class="sizes-label">Sizes</span>
+        <span class="size-dot">S</span><span class="size-dot">M</span><span class="size-dot">L</span><span class="size-dot">XL</span><span class="size-dot">2XL</span><span class="size-dot">3XL</span>
+      </div>
+      <a class="view-btn" href="https://www.ingenefitness.com/product/ingene-signature-t-shirt-red/" target="_blank" style="color:#ff4d58; border-color:#ff4d58;">VIEW IMAGES →</a>
+    </div>
+  </div>
+
+  <!-- SLIDE 14 — DeepCut Tank Black -->
+  <div class="slide" data-label="TANK TOP" data-color="#ffffff" data-bg="#0e0e0e" style="--slide-bg:#0e0e0e; background:#0e0e0e;">
+    <div class="img-zone">
+      <img src="https://www.ingenefitness.com/wp-content/uploads/2019/07/Brand-Ambassador-Bodybuilding-Champion-Nitin-Sharma-in-InGene-Fitness-Hoodie-1.jpg" alt="DeepCut Tank Black">
+    </div>
+    <div class="info-zone">
+      <div class="prod-num">14 / 18 — TANK TOP</div>
+      <div class="prod-name" style="color:#fff;">
+        DeepCut Tank
+        <span class="color-accent" style="color:rgba(255,255,255,0.4);">All Black</span>
+      </div>
+      <div class="prod-price" style="color:#e8ff00;"><span class="currency">₹</span>999</div>
+      <div class="divider" style="background:#fff;"></div>
+      <div class="prod-desc">Deep cut armholes for maximum shoulder freedom. The bodybuilder's essential — designed to show your hard work. Black on black, raw and powerful. For lifters who live at the iron.</div>
+      <div class="meta-tags">
+        <span class="tag">Deep Cut</span><span class="tag">Bodybuilding</span><span class="tag">Gym</span>
+      </div>
+      <div class="sizes-row">
+        <span class="sizes-label">Sizes</span>
+        <span class="size-dot">S</span><span class="size-dot">M</span><span class="size-dot">L</span><span class="size-dot">XL</span><span class="size-dot">2XL</span><span class="size-dot">3XL</span>
+      </div>
+      <a class="shop-btn" href="https://www.ingenefitness.com/product/ingene-deepcut-tank-black/" target="_blank" style="color:#fff; border-color:#fff;">SHOP NOW →</a>
+    </div>
+  </div>
+
+  <!-- SLIDE 15 — Genesis Basketball Tank Pink -->
+  <div class="slide" data-label="TANK TOP" data-color="#ff69b4" data-bg="#1a0d14" style="--slide-bg:#1a0d14; background:#1a0d14;">
+    <div class="img-zone">
+      <img src="https://www.ingenefitness.com/wp-content/uploads/2024/06/Image-6.jpg" alt="Genesis Basketball Tank Pink">
+    </div>
+    <div class="info-zone">
+      <div class="prod-num">15 / 18 — TANK TOP</div>
+      <div class="prod-name" style="color:#ff80c0;">
+        Basketball Tank Top
+        <span class="color-accent" style="color:rgba(255,128,192,0.5);">Genesis Pink</span>
+      </div>
+      <div class="prod-price" style="color:#ff80c0;"><span class="currency">₹</span>999</div>
+      <div class="divider" style="background:#ff69b4;"></div>
+      <div class="prod-desc">Basketball-cut tank in bold Genesis Pink. Wide armholes, drop-hem cut, and breathable mesh-feel fabric. From the court to the gym — a tank that performs as bold as it looks.</div>
+      <div class="meta-tags">
+        <span class="tag">Basketball</span><span class="tag">Gym</span><span class="tag">Athletics</span>
+      </div>
+      <div class="sizes-row">
+        <span class="sizes-label">Sizes</span>
+        <span class="size-dot">S</span><span class="size-dot">M</span><span class="size-dot">L</span><span class="size-dot">XL</span><span class="size-dot">2XL</span><span class="size-dot">3XL</span>
+      </div>
+      <a class="shop-btn" href="https://www.ingenefitness.com/product/ingene-genesis-basketball-tank-top-pink/" target="_blank" style="color:#ff80c0; border-color:#ff80c0;">SHOP NOW →</a>
+    </div>
+  </div>
+
+  <!-- SLIDE 16 — Genesis DeepCut Tank Brown -->
+  <div class="slide" data-label="TANK TOP" data-color="#c8945a" data-bg="#160f08" style="--slide-bg:#160f08; background:#160f08;">
+    <div class="img-zone">
+      <img src="https://www.ingenefitness.com/wp-content/uploads/2024/06/Image-3.jpg" alt="Genesis DeepCut Tank Brown">
+    </div>
+    <div class="info-zone">
+      <div class="prod-num">16 / 18 — TANK TOP</div>
+      <div class="prod-name" style="color:#d4a574;">
+        Genesis DeepCut Tank
+        <span class="color-accent" style="color:rgba(212,165,116,0.5);">Earthen Brown</span>
+      </div>
+      <div class="prod-price" style="color:#d4a574;"><span class="currency">₹</span>999</div>
+      <div class="divider" style="background:#c8945a;"></div>
+      <div class="prod-desc">Earthy tones, iron will. The Genesis DeepCut in brown — raw, natural, and relentlessly built. Deep armhole cut for shoulder freedom. Soft spandex-cotton blend that moves with you.</div>
+      <div class="meta-tags">
+        <span class="tag">Deep Cut</span><span class="tag">Genesis</span><span class="tag">Gym</span>
+      </div>
+      <div class="sizes-row">
+        <span class="sizes-label">Sizes</span>
+        <span class="size-dot">S</span><span class="size-dot">M</span><span class="size-dot">L</span><span class="size-dot">XL</span><span class="size-dot">2XL</span><span class="size-dot">3XL</span>
+      </div>
+      <a class="shop-btn" href="https://www.ingenefitness.com/product/ingene-genesis-deepcut-tank-top-brown/" target="_blank" style="color:#d4a574; border-color:#d4a574;">SHOP NOW →</a>
+    </div>
+  </div>
+
+  <!-- SLIDE 17 — Tank Top Black -->
+  <div class="slide" data-label="TANK TOP" data-color="#e8ff00" data-bg="#101010" style="--slide-bg:#101010; background:#101010;">
+    <div class="img-zone">
+      <img src="https://www.ingenefitness.com/wp-content/uploads/2024/06/Image-5.jpg" alt="Tank Top Black">
+    </div>
+    <div class="info-zone">
+      <div class="prod-num">17 / 18 — TANK TOP</div>
+      <div class="prod-name" style="color:#fff;">
+        Classic Tank Top
+        <span class="color-accent" style="color:rgba(232,255,0,0.6);">Black</span>
+      </div>
+      <div class="prod-price" style="color:#e8ff00;"><span class="currency">₹</span>899</div>
+      <div class="divider" style="background:#e8ff00;"></div>
+      <div class="prod-desc">The essential gym tank. No-nonsense construction for maximum results. Lightweight cotton-spandex blend, standard cut armholes. The foundation of every serious lifter's wardrobe.</div>
+      <div class="meta-tags">
+        <span class="tag">Classic</span><span class="tag">Gym</span><span class="tag">Everyday</span>
+      </div>
+      <div class="sizes-row">
+        <span class="sizes-label">Sizes</span>
+        <span class="size-dot">S</span><span class="size-dot">M</span><span class="size-dot">L</span><span class="size-dot">XL</span><span class="size-dot">2XL</span><span class="size-dot">3XL</span>
+      </div>
+      <a class="shop-btn" href="https://www.ingenefitness.com/product/ingene-tank-top-black/" target="_blank" style="color:#e8ff00; border-color:#e8ff00;">SHOP NOW →</a>
+    </div>
+  </div>
+
+  <!-- SLIDE 18 — Track Pant Black -->
+  <div class="slide" data-label="TRACK PANT" data-color="#4fc3f7" data-bg="#0a0f16" style="--slide-bg:#0a0f16; background:#0a0f16;">
+    <div class="img-zone">
+      <img src="https://www.ingenefitness.com/wp-content/uploads/2019/07/Brand-Ambassador-Bodybuilding-Champion-Nitin-Sharma-in-InGene-Fitness-Hoodie-2.jpg" alt="Track Pant Black">
+    </div>
+    <div class="info-zone">
+      <div class="prod-num">18 / 18 — TRACK PANT</div>
+      <div class="prod-name" style="color:#4fc3f7;">
+        Track Pant
+        <span class="color-accent" style="color:rgba(79,195,247,0.5);">All Black</span>
+      </div>
+      <div class="prod-price" style="color:#4fc3f7;"><span class="currency">₹</span>1,299</div>
+      <div class="divider" style="background:#4fc3f7;"></div>
+      <div class="prod-desc">Premium track pants built for training and lifestyle. Tapered fit, elastic waistband with drawcord, side pockets. From warm-up to the streets — engineered to perform and to impress.</div>
+      <div class="meta-tags">
+        <span class="tag">Track</span><span class="tag">Running</span><span class="tag">Gym</span><span class="tag">Lifestyle</span>
+      </div>
+      <div class="sizes-row">
+        <span class="sizes-label">Sizes</span>
+        <span class="size-dot">S</span><span class="size-dot">M</span><span class="size-dot">L</span><span class="size-dot">XL</span><span class="size-dot">2XL</span><span class="size-dot">3XL</span>
+      </div>
+      <a class="shop-btn" href="https://www.ingenefitness.com/product/ingene-track-pant-black/" target="_blank" style="color:#4fc3f7; border-color:#4fc3f7;">SHOP NOW →</a>
+    </div>
+  </div>
+
+</div><!-- end catalogue -->
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const catalogue = document.getElementById('catalogue');
+  const floatLabel = document.getElementById('float-label');
+  const indicator = document.getElementById('slide-indicator');
+  const swipeHint = document.getElementById('swipe-hint');
+  const total = slides.length;
+  let current = 0;
+  let isAnimating = false;
+
+  // ─── ROTATE SCREEN LOGIC ───
+  const rotateScreen = document.getElementById('rotate-screen');
+  function checkOrientation() {
+    const isLandscape = window.innerWidth > window.innerHeight;
+    if (isLandscape) {
+      rotateScreen.classList.add('hidden');
+    } else {
+      rotateScreen.classList.remove('hidden');
+    }
+  }
+  window.addEventListener('resize', checkOrientation);
+  checkOrientation();
+
+  // ─── BUILD DOTS ───
+  const dotsContainer = document.getElementById('page-counter');
+  slides.forEach((_, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (i === 0 ? ' active' : '');
+    dot.addEventListener('click', () => goTo(i));
+    dotsContainer.appendChild(dot);
+  });
+
+  // ─── FLOAT LABEL POSITIONS (varied per slide) ───
+  const positions = [
+    { top: '10%',  left: '5%',   rot: '-3deg' },
+    { top: '65%',  right: '4%',  rot: '4deg'  },
+    { top: '8%',   right: '6%',  rot: '-5deg' },
+    { top: '72%',  left: '3%',   rot: '2deg'  },
+    { top: '15%',  left: '52%',  rot: '-2deg' },
+    { top: '60%',  right: '5%',  rot: '6deg'  },
+    { top: '5%',   left: '8%',   rot: '-4deg' },
+    { top: '70%',  left: '5%',   rot: '3deg'  },
+    { top: '12%',  right: '3%',  rot: '-6deg' },
+    { top: '68%',  right: '4%',  rot: '4deg'  },
+    { top: '8%',   left: '4%',   rot: '-3deg' },
+    { top: '62%',  left: '5%',   rot: '5deg'  },
+    { top: '10%',  right: '5%',  rot: '-4deg' },
+    { top: '70%',  left: '3%',   rot: '2deg'  },
+    { top: '7%',   left: '50%',  rot: '-5deg' },
+    { top: '65%',  right: '6%',  rot: '3deg'  },
+    { top: '12%',  left: '5%',   rot: '-2deg' },
+    { top: '68%',  right: '5%',  rot: '5deg'  },
+    { top: '8%',   left: '7%',   rot: '-3deg' },
+  ];
+
+  function applyLabelPos(idx, animate) {
+    const slide = slides[idx];
+    const label = slide.dataset.label || 'INGENE';
+    const color = slide.dataset.color || '#ffffff';
+    const pos = positions[idx] || positions[0];
+
+    const startX = animate === 'next' ? '120vw' :
+                   animate === 'prev' ? '-120vw' : '0px';
+
+    // reset position off-screen
+    floatLabel.style.transition = 'none';
+    floatLabel.style.transform = `translateX(${startX}) rotate(${pos.rot})`;
+    floatLabel.style.opacity = '0';
+    floatLabel.style.color = color;
+    floatLabel.textContent = label;
+
+    // set base position
+    Object.assign(floatLabel.style, {
+      top: pos.top || 'auto',
+      bottom: pos.bottom || 'auto',
+      left: pos.left || 'auto',
+      right: pos.right || 'auto',
+    });
+
+    // animate in
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        floatLabel.style.transition = 'transform 1s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease, color 0.5s ease';
+        floatLabel.style.transform = `translateX(0) rotate(${pos.rot})`;
+        floatLabel.style.opacity = '0.12';
+      });
+    });
+  }
+
+  function goTo(n, dir) {
+    if (isAnimating || n === current) return;
+    isAnimating = true;
+
+    const direction = dir || (n > current ? 'next' : 'prev');
+    current = n;
+
+    catalogue.style.transform = `translateX(-${current * 100}vw)`;
+    indicator.textContent = String(current + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+
+    document.querySelectorAll('.dot').forEach((d, i) => {
+      d.classList.toggle('active', i === current);
+    });
+
+    applyLabelPos(current, direction);
+
+    if (current > 0) {
+      swipeHint.style.opacity = '0';
+    }
+
+    setTimeout(() => { isAnimating = false; }, 750);
+  }
+
+  // init first label
+  applyLabelPos(0, null);
+
+  // ─── KEYBOARD ───
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' && current < total - 1) goTo(current + 1, 'next');
+    if (e.key === 'ArrowLeft'  && current > 0)         goTo(current - 1, 'prev');
+  });
+
+  document.getElementById('next-btn').addEventListener('click', () => {
+    if (current < total - 1) goTo(current + 1, 'next');
+  });
+  document.getElementById('prev-btn').addEventListener('click', () => {
+    if (current > 0) goTo(current - 1, 'prev');
+  });
+
+  // ─── TOUCH / SWIPE ───
+  let touchStartX = 0, touchStartY = 0;
+  document.addEventListener('touchstart', e => {
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener('touchend', e => {
+    const dx = touchStartX - e.changedTouches[0].clientX;
+    const dy = Math.abs(touchStartY - e.changedTouches[0].clientY);
+    if (Math.abs(dx) > 40 && dy < 60) {
+      if (dx > 0 && current < total - 1) goTo(current + 1, 'next');
+      if (dx < 0 && current > 0)         goTo(current - 1, 'prev');
+    }
+  }, { passive: true });
+
+  // ─── MOUSE DRAG ───
+  let mouseStartX = 0, mouseDown = false;
+  catalogue.addEventListener('mousedown', e => { mouseDown = true; mouseStartX = e.clientX; });
+  document.addEventListener('mouseup', e => {
+    if (!mouseDown) return;
+    mouseDown = false;
+    const dx = mouseStartX - e.clientX;
+    if (Math.abs(dx) > 60) {
+      if (dx > 0 && current < total - 1) goTo(current + 1, 'next');
+      if (dx < 0 && current > 0)         goTo(current - 1, 'prev');
+    }
+  });
+</script>
+</body>
+</html>
